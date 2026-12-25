@@ -1,44 +1,44 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { getPackage, searchPackages } from '#lib/compare/client.js';
-	import Combobox from '#lib/components/Combobox.svelte';
-	import SiteHeader from '#lib/components/SiteHeader.svelte';
-	import VersionRange from '#lib/components/VersionRange.svelte';
-	import { getRegistry, registries, type PackageInfo, type PackageSuggestion } from '#lib/registries/index.js';
-	import { defaultRange } from '#lib/registries/versions.js';
-	import { comparePath, parsePickerPath } from '#lib/url.js';
-	import { onMount } from 'svelte';
+	import { goto } from "$app/navigation";
+	import { onMount } from "svelte";
+	import { getPackage, searchPackages } from "#lib/compare/client.js";
+	import Combobox from "#lib/components/Combobox.svelte";
+	import SiteHeader from "#lib/components/SiteHeader.svelte";
+	import VersionRange from "#lib/components/VersionRange.svelte";
+	import { getRegistry, registries, type PackageInfo, type PackageSuggestion } from "#lib/registries/index.js";
+	import { defaultRange } from "#lib/registries/versions.js";
+	import { comparePath, parsePickerPath } from "#lib/url.js";
 
 	const SEARCH_DEBOUNCE_MS = 200;
 
 	let registry = $state(registries[0]);
-	let name = $state('');
+	let name = $state("");
 	let suggestions = $state.raw<PackageSuggestion[]>([]);
 	let searching = $state(false);
 	let info = $state.raw<PackageInfo | null>(null);
 	let loadingInfo = $state(false);
 	let error = $state<string | null>(null);
-	let from = $state('');
-	let to = $state('');
+	let from = $state("");
+	let to = $state("");
 
 	let searchController: AbortController | null = null;
 	let searchTimer: ReturnType<typeof setTimeout> | undefined;
 	let infoController: AbortController | null = null;
 
-	const canCompare = $derived(info !== null && from !== '' && to !== '' && from !== to);
+	const canCompare = $derived(info !== null && from !== "" && to !== "" && from !== to);
 
 	function reset() {
 		searchController?.abort();
 		infoController?.abort();
 		clearTimeout(searchTimer);
-		name = '';
+		name = "";
 		suggestions = [];
 		searching = false;
 		info = null;
 		loadingInfo = false;
 		error = null;
-		from = '';
-		to = '';
+		from = "";
+		to = "";
 	}
 
 	function search(query: string) {
@@ -77,8 +77,8 @@
 
 		name = packageName;
 		info = null;
-		from = '';
-		to = '';
+		from = "";
+		to = "";
 		error = null;
 		if (!target.isValidName(packageName)) {
 			error = `"${packageName}" is not a valid ${target.nameLabel.toLowerCase()} name.`;
@@ -91,8 +91,8 @@
 			const loaded = await getPackage(target.id, packageName, controller.signal);
 			const range = defaultRange(loaded);
 			info = loaded;
-			from = range?.from ?? '';
-			to = range?.to ?? loaded.versions[0]?.version ?? '';
+			from = range?.from ?? "";
+			to = range?.to ?? loaded.versions[0]?.version ?? "";
 			if (!range) error = `${packageName} has only one published version.`;
 		} catch (caught) {
 			if (!controller.signal.aborted) error = caught instanceof Error ? caught.message : String(caught);
@@ -108,14 +108,17 @@
 
 	onMount(() => {
 		const preset = parsePickerPath(new URLSearchParams(location.search));
-		registry = getRegistry(preset.registry ?? '') ?? registry;
+		registry = getRegistry(preset.registry ?? "") ?? registry;
 		if (preset.name) void choose(preset.name);
 	});
 </script>
 
 <svelte:head>
 	<title>diff · Compare package releases</title>
-	<meta name="description" content="See exactly what changed between two releases of an npm package or WordPress plugin." />
+	<meta
+		name="description"
+		content="See exactly what changed between two releases of an npm package or WordPress plugin."
+	/>
 </svelte:head>
 
 <div class="flex min-h-full flex-col">
@@ -143,7 +146,9 @@
 								reset();
 							}}
 						/>
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={option.icon} /></svg>
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d={option.icon} />
+						</svg>
 						{option.label}
 					</label>
 				{/each}
@@ -188,7 +193,9 @@
 			/>
 
 			{#if error}
-				<p class="rounded-lg border border-deleted/30 bg-deleted/10 px-3 py-2 text-sm text-deleted" role="alert">{error}</p>
+				<p class="rounded-lg border border-deleted/30 bg-deleted/10 px-3 py-2 text-sm text-deleted" role="alert">
+					{error}
+				</p>
 			{/if}
 
 			<button

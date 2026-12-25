@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { formatAge } from '#lib/format.js';
-	import type { PackageVersion } from '#lib/registries/index.js';
-	import Combobox from './Combobox.svelte';
+	import { formatAge } from "#lib/format.js";
+	import type { PackageVersion } from "#lib/registries/index.js";
+	import Combobox from "./Combobox.svelte";
 
 	interface Props {
 		id: string;
@@ -20,7 +20,7 @@
 	let { id, label, versions, value, onSelect, other, disabled, loading, compact, class: className }: Props = $props();
 
 	const MAX_SHOWN = 100;
-	let query = $state('');
+	let query = $state("");
 
 	const matches = $derived.by(() => {
 		const needle = query.trim().toLowerCase();
@@ -38,18 +38,23 @@
 	class={className}
 	items={matches.slice(0, MAX_SHOWN)}
 	toValue={(entry) => entry.version}
-	placeholder={loading ? 'Loading…' : 'Select a version'}
+	placeholder={loading ? "Loading…" : "Select a version"}
 	emptyText="No matching versions"
 	footer={matches.length > MAX_SHOWN ? `${matches.length - MAX_SHOWN} older versions, type to filter` : undefined}
 	onQuery={(text) => (query = text)}
 	onSelect={(version) => {
-		query = '';
+		query = "";
 		onSelect(version);
 	}}
 >
 	{#snippet item(entry, state)}
 		<div class="flex items-center gap-2">
-			<span class="font-mono text-sm" class:line-through={entry.deprecated} class:text-faint={entry.deprecated} class:font-semibold={state.selected}>
+			<span
+				class="font-mono text-sm"
+				class:line-through={entry.deprecated}
+				class:text-faint={entry.deprecated}
+				class:font-semibold={state.selected}
+			>
 				{entry.version}
 			</span>
 			{#each entry.tags as tag (tag)}

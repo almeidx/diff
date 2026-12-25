@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { FileTree } from '@pierre/trees';
-	import type { ChangedFile } from '#lib/compare/diff.js';
-	import { onMount } from 'svelte';
+	import { FileTree } from "@pierre/trees";
+	import { onMount } from "svelte";
+	import type { ChangedFile } from "#lib/compare/diff.js";
 
 	interface Props {
 		/** Already in tree order (see `comparePaths`). */
@@ -25,15 +25,15 @@
 			presorted: true,
 			gitStatus: files.map((file) => ({ path: file.path, status: file.status })),
 			flattenEmptyDirectories: true,
-			initialExpansion: 'open',
+			initialExpansion: "open",
 			search: true,
 			stickyFolders: true,
-			labels: { searchPlaceholder: 'Filter files' },
+			labels: { searchPlaceholder: "Filter files" },
 			renderRowDecoration: ({ row }) => {
-				const file = row.kind === 'file' ? byPath.get(row.path) : undefined;
-				if (file?.kind === 'binary') return { text: 'bin', title: 'Binary file' };
-				if (file?.kind === 'too-large') return { text: 'large', title: 'Too large to diff' };
-				if (file?.minified) return { text: 'min', title: 'Minified file' };
+				const file = row.kind === "file" ? byPath.get(row.path) : undefined;
+				if (file?.kind === "binary") return { text: "bin", title: "Binary file" };
+				if (file?.kind === "too-large") return { text: "large", title: "Too large to diff" };
+				if (file?.minified) return { text: "min", title: "Minified file" };
 				return null;
 			},
 			onSelectionChange: ([path]) => {
@@ -45,7 +45,10 @@
 			},
 		});
 		instance.render({ containerWrapper: mount });
-		instance.getFileTreeContainer()?.shadowRoot?.querySelector('[role="tree"]')?.setAttribute('aria-label', 'Changed files');
+		instance
+			.getFileTreeContainer()
+			?.shadowRoot?.querySelector('[role="tree"]')
+			?.setAttribute("aria-label", "Changed files");
 		tree = instance;
 
 		return () => {
@@ -62,7 +65,7 @@
 		for (const selected of tree.getSelectedPaths()) tree.getItem(selected)?.deselect();
 		following = path;
 		item.select();
-		tree.scrollToPath(path, { offset: 'nearest' });
+		tree.scrollToPath(path, { offset: "nearest" });
 	});
 </script>
 
