@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { CodeView, type CodeViewItem, type CodeViewOptions } from '@pierre/diffs';
-	import type { DiffItem } from '#lib/compare/diff.js';
-	import type { CompareSession } from '#lib/compare/session.svelte.js';
-	import { formatBytes } from '#lib/format.js';
-	import { DIFF_THEMES, getHighlightPool, preferredHighlighter } from '#lib/highlighter.js';
-	import { settings } from '#lib/settings.svelte.js';
-	import { onMount, untrack } from 'svelte';
+	import { CodeView, type CodeViewItem, type CodeViewOptions } from "@pierre/diffs";
+	import { onMount, untrack } from "svelte";
+	import type { DiffItem } from "#lib/compare/diff.js";
+	import type { CompareSession } from "#lib/compare/session.svelte.js";
+	import { formatBytes } from "#lib/format.js";
+	import { DIFF_THEMES, getHighlightPool, preferredHighlighter } from "#lib/highlighter.js";
+	import { settings } from "#lib/settings.svelte.js";
 
 	interface Props {
 		session: CompareSession;
@@ -22,8 +22,8 @@
 	const byPath = new Map<string, DiffItem>();
 
 	function badge(text: string, title?: string): HTMLElement {
-		const element = document.createElement('span');
-		element.className = 'ml-2 rounded bg-raised px-1.5 py-px font-sans text-[11px] font-medium text-muted';
+		const element = document.createElement("span");
+		element.className = "ml-2 rounded bg-raised px-1.5 py-px font-sans text-[11px] font-medium text-muted";
 		element.textContent = text;
 		if (title) element.title = title;
 		return element;
@@ -39,19 +39,19 @@
 		theme: DIFF_THEMES,
 		themeType: settings.theme,
 		diffStyle: settings.diffStyle,
-		overflow: settings.wrap ? 'wrap' : 'scroll',
+		overflow: settings.wrap ? "wrap" : "scroll",
 		preferredHighlighter,
 		stickyHeaders: true,
-		hunkSeparators: 'line-info',
+		hunkSeparators: "line-info",
 		layout: { paddingTop: 12, paddingBottom: 48, gap: 12 },
 		renderHeaderPrefix: (fileOrDiff, context) => {
-			if (!('hunks' in fileOrDiff) || fileOrDiff.hunks.length === 0) return null;
+			if (!("hunks" in fileOrDiff) || fileOrDiff.hunks.length === 0) return null;
 			const collapsed = context.item.collapsed === true;
-			const button = document.createElement('button');
-			button.type = 'button';
-			button.className = 'mr-1 grid size-6 place-items-center rounded text-muted hover:bg-raised hover:text-fg';
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "mr-1 grid size-6 place-items-center rounded text-muted hover:bg-raised hover:text-fg";
 			button.ariaExpanded = String(!collapsed);
-			button.ariaLabel = `${collapsed ? 'Expand' : 'Collapse'} ${context.item.id}`;
+			button.ariaLabel = `${collapsed ? "Expand" : "Collapse"} ${context.item.id}`;
 			button.innerHTML = `<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="transform: rotate(${collapsed ? -90 : 0}deg)"><path d="M4.4 6.4l3.4 3.4a.25.25 0 00.4 0l3.4-3.4a.25.25 0 00-.2-.4H4.6a.25.25 0 00-.2.4z"/></svg>`;
 			button.onclick = () => toggleCollapsed(context.item.id);
 			return button;
@@ -60,11 +60,15 @@
 			const item = byPath.get(context.item.id);
 			if (!item) return null;
 			const { change } = item;
-			const sizes = [change.oldSize, change.newSize].filter((size) => size !== null).map(formatBytes).join(' → ');
-			if (change.kind === 'binary') return badge(`binary · ${sizes}`);
-			if (change.kind === 'too-large') return badge(`too large to diff · ${sizes}`);
-			if (item.approximate) return badge('rewritten', 'The line diff took too long, so the whole file is shown as replaced.');
-			if (change.minified) return badge('minified');
+			const sizes = [change.oldSize, change.newSize]
+				.filter((size) => size !== null)
+				.map(formatBytes)
+				.join(" → ");
+			if (change.kind === "binary") return badge(`binary · ${sizes}`);
+			if (change.kind === "too-large") return badge(`too large to diff · ${sizes}`);
+			if (item.approximate)
+				return badge("rewritten", "The line diff took too long, so the whole file is shown as replaced.");
+			if (change.minified) return badge("minified");
 			return null;
 		},
 	});
@@ -73,7 +77,7 @@
 		const id = item.change.path;
 		order.push(id);
 		byPath.set(id, item);
-		return { type: 'diff', id, fileDiff: item.fileDiff, collapsed: item.approximate || item.change.minified };
+		return { type: "diff", id, fileDiff: item.fileDiff, collapsed: item.approximate || item.change.minified };
 	}
 
 	/** The last item starting above the viewport's top edge. */
@@ -95,11 +99,14 @@
 	}
 
 	export function scrollToFile(path: string) {
-		viewer?.scrollTo({ type: 'item', id: path, align: 'start' });
+		viewer?.scrollTo({ type: "item", id: path, align: "start" });
 	}
 
 	onMount(() => {
-		const instance = new CodeView(untrack(() => options), getHighlightPool());
+		const instance = new CodeView(
+			untrack(() => options),
+			getHighlightPool(),
+		);
 		instance.setup(root);
 		viewer = instance;
 
