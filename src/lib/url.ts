@@ -24,11 +24,13 @@ export function parseComparePath(registry: string, rest: string, search: URLSear
 	return { registry, name: rest.slice(0, slash), from, to, unlimited: search.get(UNLIMITED_PARAM) === UNLIMITED_VALUE };
 }
 
-/** Home page link that preselects a package. */
+export const PICKER_PATH = "/compare";
+
+/** Link to the picker that preselects a package. */
 export function pickerPath(registry: string, name?: string): string {
 	const params = new URLSearchParams({ registry });
 	if (name) params.set("name", name);
-	return `/?${params}`;
+	return `${PICKER_PATH}?${params}`;
 }
 
 export function parsePickerPath(search: URLSearchParams): { registry: string | null; name: string | null } {

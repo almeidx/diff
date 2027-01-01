@@ -1,214 +1,129 @@
 <script lang="ts">
-	import { goto } from "$app/navigation";
-	import { onMount } from "svelte";
-	import { getPackage, searchPackages } from "#lib/compare/client.js";
-	import Combobox from "#lib/components/Combobox.svelte";
-	import SiteHeader from "#lib/components/SiteHeader.svelte";
-	import VersionRange from "#lib/components/VersionRange.svelte";
-	import { getRegistry, registries, type PackageInfo, type PackageSuggestion } from "#lib/registries/index.js";
-	import { defaultRange } from "#lib/registries/versions.js";
-	import { comparePath, parsePickerPath } from "#lib/url.js";
+	import Landing from "#lib/components/Landing.svelte";
+	import { registries } from "#lib/registries/index.js";
+	import { PICKER_PATH } from "#lib/url.js";
 
-	const SEARCH_DEBOUNCE_MS = 200;
+	type Sign = "+" | "-" | " ";
 
-	let registry = $state(registries[0]);
-	let name = $state("");
-	let suggestions = $state.raw<PackageSuggestion[]>([]);
-	let searching = $state(false);
-	let info = $state.raw<PackageInfo | null>(null);
-	let loadingInfo = $state(false);
-	let error = $state<string | null>(null);
-	let from = $state("");
-	let to = $state("");
+	// What the site is for, written as a diff between how upgrades usually go and how they could.
+	const files: { name: string; heading?: true; lines: [Sign, string][] }[] = [
+		{
+			name: "headline.txt",
+			heading: true,
+			lines: [
+				["-", "Trust the changelog."],
+				["+", "Read the change."],
+			],
+		},
+		{
+			name: "about.md",
+			lines: [
+				[" ", 'A new version is out. It says "patch".'],
+				["-", "Skim the release notes, bump it, and find out on Friday."],
+				["+", "See every line that changed, in the files you actually install."],
+				["+", "What's published isn't always what's in the repository."],
+			],
+		},
+		{
+			name: "how-to-compare.sh",
+			lines: [
+				["-", "npm pack left-pad@1.2.0 && npm pack left-pad@1.3.0"],
+				["-", "tar xf left-pad-1.2.0.tgz && mv package old"],
+				["-", "tar xf left-pad-1.3.0.tgz && mv package new"],
+				["-", "diff -ru old new | less"],
+				["+", "Pick a package. Pick two versions. That's it."],
+			],
+		},
+		{
+			name: "privacy.md",
+			lines: [
+				["+", "Both archives are downloaded and compared by your browser."],
+				["+", "There is no server in the middle, so there's nothing to log what you look at."],
+			],
+		},
+		{
+			name: "sharing.txt",
+			lines: [
+				["-", '"it\'s in dist/index.js, around line 400, I think"'],
+				["+", "/npm/nanoid/5.0.0...5.0.1"],
+			],
+		},
+	];
 
-	let searchController: AbortController | null = null;
-	let searchTimer: ReturnType<typeof setTimeout> | undefined;
-	let infoController: AbortController | null = null;
-
-	const canCompare = $derived(info !== null && from !== "" && to !== "" && from !== to);
-
-	function reset() {
-		searchController?.abort();
-		infoController?.abort();
-		clearTimeout(searchTimer);
-		name = "";
-		suggestions = [];
-		searching = false;
-		info = null;
-		loadingInfo = false;
-		error = null;
-		from = "";
-		to = "";
-	}
-
-	function search(query: string) {
-		clearTimeout(searchTimer);
-		searchController?.abort();
-		const text = query.trim();
-		// npm rejects one-character queries, and they are too broad to be useful anyway.
-		if (text.length < 2) {
-			suggestions = [];
-			searching = false;
-			return;
-		}
-
-		searching = true;
-		const target = registry;
-		searchTimer = setTimeout(async () => {
-			const controller = (searchController = new AbortController());
-			try {
-				suggestions = await searchPackages(target.id, text, controller.signal);
-			} catch {
-				// Suggestions are a convenience; typing a full name still works.
-				if (!controller.signal.aborted) suggestions = [];
-			} finally {
-				if (!controller.signal.aborted) searching = false;
-			}
-		}, SEARCH_DEBOUNCE_MS);
-	}
-
-	async function choose(value: string) {
-		const target = registry;
-		const packageName = value.trim();
-		searchController?.abort();
-		clearTimeout(searchTimer);
-		searching = false;
-		infoController?.abort();
-
-		name = packageName;
-		info = null;
-		from = "";
-		to = "";
-		error = null;
-		if (!target.isValidName(packageName)) {
-			error = `"${packageName}" is not a valid ${target.nameLabel.toLowerCase()} name.`;
-			return;
-		}
-
-		const controller = (infoController = new AbortController());
-		loadingInfo = true;
-		try {
-			const loaded = await getPackage(target.id, packageName, controller.signal);
-			const range = defaultRange(loaded);
-			info = loaded;
-			from = range?.from ?? "";
-			to = range?.to ?? loaded.versions[0]?.version ?? "";
-			if (!range) error = `${packageName} has only one published version.`;
-		} catch (caught) {
-			if (!controller.signal.aborted) error = caught instanceof Error ? caught.message : String(caught);
-		} finally {
-			if (!controller.signal.aborted) loadingInfo = false;
-		}
-	}
-
-	function submit(event: SubmitEvent) {
-		event.preventDefault();
-		if (canCompare) void goto(comparePath({ registry: registry.id, name, from, to, unlimited: false }));
-	}
-
-	onMount(() => {
-		const preset = parsePickerPath(new URLSearchParams(location.search));
-		registry = getRegistry(preset.registry ?? "") ?? registry;
-		if (preset.name) void choose(preset.name);
-	});
+	const count = (lines: [Sign, string][], sign: Sign) => lines.filter((line) => line[0] === sign).length;
+	const rowClass = { " ": "", "+": "bg-added/12", "-": "bg-deleted/12" };
+	const signClass = { " ": "", "+": "text-added", "-": "text-deleted" };
 </script>
 
 <svelte:head>
-	<title>diff · Compare package releases</title>
+	<title>diff · Compare npm package and WordPress plugin versions</title>
 	<meta
 		name="description"
 		content="See exactly what changed between two releases of an npm package or WordPress plugin."
 	/>
+	<script src="/picker-link.js"></script>
 </svelte:head>
 
-<div class="flex min-h-full flex-col">
-	<SiteHeader />
+<Landing
+	name="Diff"
+	title="Compare two versions of an npm package or a WordPress plugin."
+	open={{ href: PICKER_PATH, label: "Compare versions" }}
+	repo="https://github.com/almeidx/diff"
+	license="GPL-3.0"
+>
+	{#snippet lede()}
+		See every line that changed in between. It's free, and there's no account.
+	{/snippet}
 
-	<main class="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-5 pb-24 pt-10">
-		<h1 class="text-3xl font-semibold tracking-tight">Compare package releases</h1>
-		<p class="mt-2 text-muted">See exactly what changed between two versions. Everything runs in your browser.</p>
+	<ul class="mt-8 flex flex-wrap gap-x-8 gap-y-3 font-semibold">
+		{#each registries as registry (registry.id)}
+			<li class="flex items-center gap-2.5">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+					<path d={registry.icon} />
+				</svg>
+				{registry.label}
+				{registry.nameLabel.toLowerCase()}s
+			</li>
+		{/each}
+	</ul>
 
-		<form class="mt-8 flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5" onsubmit={submit}>
-			<fieldset class="flex gap-1 rounded-lg bg-raised p-1">
-				<legend class="sr-only">Registry</legend>
-				{#each registries as option (option.id)}
-					<label
-						class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-muted transition-colors has-checked:bg-bg has-checked:text-fg has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent"
+	<div class="mt-10 space-y-4">
+		{#each files as { name, heading, lines } (name)}
+			<article class="overflow-hidden rounded-lg border border-border">
+				<header class="flex gap-2 border-b border-border bg-surface px-4 py-2 font-mono text-xs">
+					<span class="mr-auto">{name}</span>
+					<span class="text-added">+{count(lines, "+")}</span>
+					<span class="text-deleted">−{count(lines, "-")}</span>
+				</header>
+				{#each lines as [sign, text] (text)}
+					<div
+						class={[
+							"grid grid-cols-[1.25em_1fr] px-4",
+							rowClass[sign],
+							heading ? "py-2 text-3xl font-extrabold sm:text-5xl" : "py-0.5 font-mono text-sm",
+						]}
 					>
-						<input
-							type="radio"
-							name="registry"
-							class="sr-only"
-							value={option.id}
-							checked={registry.id === option.id}
-							onchange={() => {
-								registry = option;
-								reset();
-							}}
-						/>
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-							<path d={option.icon} />
-						</svg>
-						{option.label}
-					</label>
+						<span class={["select-none", signClass[sign]]} aria-hidden="true">{sign}</span>
+						<svelte:element this={heading && sign === "+" ? "h2" : "p"} class="min-w-0 wrap-anywhere">
+							{#if sign === "-"}<span class="sr-only">Removed:</span>{/if}
+							{#if text.startsWith("/")}<a href={text}>diff.almeidx.dev{text}</a>{:else}{text}{/if}
+						</svelte:element>
+					</div>
 				{/each}
-			</fieldset>
+			</article>
+		{/each}
+	</div>
+</Landing>
 
-			{#key registry.id}
-				<Combobox
-					id="package-{registry.id}"
-					label={registry.nameLabel}
-					items={suggestions}
-					toValue={(suggestion) => suggestion.name}
-					value={name}
-					placeholder={registry.namePlaceholder}
-					loading={searching || loadingInfo}
-					allowCustomValue
-					onQuery={search}
-					onSelect={choose}
-				>
-					{#snippet item(suggestion)}
-						<div class="flex items-baseline gap-2">
-							<span class="truncate font-mono text-sm">{suggestion.name}</span>
-							{#if suggestion.version}
-								<span class="shrink-0 font-mono text-xs text-faint">{suggestion.version}</span>
-							{/if}
-						</div>
-						{#if suggestion.description}
-							<p class="truncate text-xs text-muted">{suggestion.description}</p>
-						{/if}
-					{/snippet}
-				</Combobox>
-			{/key}
+<style>
+	/* The palette in app.css is tuned for backgrounds; as small text on a tint these need more contrast. */
+	:global(:root:has(.landing)) {
+		--added: #0b6e46;
+		--deleted: #b81d28;
+	}
 
-			<VersionRange
-				versions={info?.versions ?? []}
-				{from}
-				{to}
-				disabled={!info}
-				onChange={(nextFrom, nextTo) => {
-					from = nextFrom;
-					to = nextTo;
-				}}
-			/>
-
-			{#if error}
-				<p class="rounded-lg border border-deleted/30 bg-deleted/10 px-3 py-2 text-sm text-deleted" role="alert">
-					{error}
-				</p>
-			{/if}
-
-			<button
-				type="submit"
-				class="h-10 rounded-lg bg-accent px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
-				disabled={!canCompare}
-			>
-				{#if canCompare}
-					Compare <span class="font-mono">{from}</span> → <span class="font-mono">{to}</span>
-				{:else}
-					Compare
-				{/if}
-			</button>
-		</form>
-	</main>
-</div>
+	:global(:root[data-theme="dark"]:has(.landing)) {
+		--added: #07c480;
+		--deleted: #ff6b76;
+	}
+</style>
