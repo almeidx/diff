@@ -125,15 +125,15 @@
 	<SiteHeader />
 
 	<main class="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-5 pb-24 pt-10">
-		<h1 class="text-3xl font-semibold tracking-tight">Compare package releases</h1>
+		<h1 class="text-3xl font-bold">Compare package releases</h1>
 		<p class="mt-2 text-muted">See exactly what changed between two versions. Everything runs in your browser.</p>
 
-		<form class="mt-8 flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5" onsubmit={submit}>
-			<fieldset class="flex gap-1 rounded-lg bg-raised p-1">
+		<form class="mt-8 flex flex-col gap-5 rounded-lg border border-border p-5" onsubmit={submit}>
+			<fieldset class="flex gap-1 rounded-md bg-raised p-1">
 				<legend class="sr-only">Registry</legend>
 				{#each registries as option (option.id)}
 					<label
-						class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-muted transition-colors has-checked:bg-bg has-checked:text-fg has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent"
+						class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded px-3 py-1.5 text-sm font-medium text-muted transition-colors has-checked:bg-bg has-checked:text-fg has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-accent"
 					>
 						<input
 							type="radio"
@@ -193,14 +193,14 @@
 			/>
 
 			{#if error}
-				<p class="rounded-lg border border-deleted/30 bg-deleted/10 px-3 py-2 text-sm text-deleted" role="alert">
+				<p class="rounded-md border border-deleted/30 bg-deleted/10 px-3 py-2 text-sm text-deleted" role="alert">
 					{error}
 				</p>
 			{/if}
 
 			<button
 				type="submit"
-				class="h-10 rounded-lg bg-accent px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+				class="h-10 rounded-md bg-accent px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90 disabled:opacity-40"
 				disabled={!canCompare}
 			>
 				{#if canCompare}

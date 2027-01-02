@@ -114,16 +114,3 @@
 		{/each}
 	</div>
 </Landing>
-
-<style>
-	/* The palette in app.css is tuned for backgrounds; as small text on a tint these need more contrast. */
-	:global(:root:has(.landing)) {
-		--added: #0b6e46;
-		--deleted: #b81d28;
-	}
-
-	:global(:root[data-theme="dark"]:has(.landing)) {
-		--added: #07c480;
-		--deleted: #ff6b76;
-	}
-</style>

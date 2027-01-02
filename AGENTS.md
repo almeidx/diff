@@ -42,8 +42,10 @@ miss while changing the code.
   message protocol, the main-thread client and the reactive `CompareSession`
 - `src/lib/components/` — `DiffViewer` wraps `@pierre/diffs` `CodeView`,
   `FileTree` wraps `@pierre/trees`; both are imperative and fed in tree order.
-  `Landing`, the almeidx.dev look of the landing page, is a copy shared with
-  the repl and serialize repos; keep it in sync
+  `Landing` and `ThemeToggle` are copies shared with the repl and serialize
+  repos; keep them in sync
+- `src/app.css` — the palette and fonts of almeidx.dev, also shared with the
+  repl and serialize repos
 - `src/routes/[registry]/[...path]/` — the diff page for every registry
 
 ## Validation
