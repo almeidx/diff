@@ -129,6 +129,8 @@
 			class="min-w-0 flex-1 bg-transparent font-mono text-sm outline-none placeholder:font-sans placeholder:text-faint"
 			autocomplete="off"
 			spellcheck="false"
+			size={compact ? Math.max(value.length, 1) : undefined}
+			title={compact ? value : undefined}
 			{...api.getInputProps()}
 			{placeholder}
 			onkeydown={(event) => {

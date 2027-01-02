@@ -8,7 +8,7 @@
 <header class="flex h-12 shrink-0 items-center gap-3 border-b border-border px-4 max-sm:gap-2 max-sm:px-2">
 	<a href="/" class="flex shrink-0 items-center gap-2 text-lg font-bold">
 		<img src="/favicon.svg" alt="" width="26" height="26" />
-		<span class="max-sm:sr-only">Diff</span>
+		<span class="max-lg:sr-only">Diff</span>
 	</a>
 	<div class="flex min-w-0 flex-1 items-center gap-3 max-sm:gap-1">
 		{@render children?.()}
