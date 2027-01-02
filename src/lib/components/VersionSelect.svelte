@@ -38,7 +38,7 @@
 	class={className}
 	items={matches.slice(0, MAX_SHOWN)}
 	toValue={(entry) => entry.version}
-	placeholder={loading ? "Loading…" : "Select a version"}
+	placeholder={loading ? "Loading…" : "Version"}
 	emptyText="No matching versions"
 	footer={matches.length > MAX_SHOWN ? `${matches.length - MAX_SHOWN} older versions, type to filter` : undefined}
 	onQuery={(text) => (query = text)}

@@ -151,4 +151,15 @@
 		contain: strict;
 		padding-inline: 12px;
 	}
+
+	/* On the host, so these win over the values the library takes from the syntax theme. */
+	.code-view :global(diffs-container) {
+		--diffs-bg: var(--bg);
+		--diffs-bg-separator-override: var(--surface);
+		--diffs-font-family: var(--font-mono);
+		--diffs-header-font-family: var(--font-sans);
+		--diffs-addition-color-override: var(--added);
+		--diffs-deletion-color-override: var(--deleted);
+		--diffs-modified-color-override: var(--modified);
+	}
 </style>

@@ -71,7 +71,7 @@
 					<span class="text-deleted">−{session.deletions.toLocaleString()}</span>
 				</p>
 			{/if}
-			<div class="flex rounded-lg bg-raised p-0.5 text-xs font-medium" role="radiogroup" aria-label="Diff layout">
+			<div class="flex rounded-md bg-raised p-0.5 text-xs font-medium" role="radiogroup" aria-label="Diff layout">
 				{#each
 					[
 						["split", "Split"],
@@ -82,7 +82,7 @@
 						type="button"
 						role="radio"
 						aria-checked={settings.diffStyle === style}
-						class="rounded-md px-2.5 py-1 text-muted aria-checked:bg-bg aria-checked:text-fg aria-checked:shadow-sm"
+						class="rounded px-2.5 py-1 text-muted aria-checked:bg-bg aria-checked:text-fg aria-checked:shadow-sm"
 						onclick={() => (settings.diffStyle = style)}
 					>
 						{label}
@@ -135,7 +135,7 @@
 				<div class="mt-5 flex justify-center gap-2">
 					{#if error.code === "limit" && !request.unlimited}
 						<a
-							class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+							class="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg hover:opacity-90"
 							href={comparePath({ ...request, unlimited: true })}
 						>
 							Compare without limits
@@ -143,14 +143,14 @@
 					{:else if error.code === "failed"}
 						<button
 							type="button"
-							class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+							class="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg hover:opacity-90"
 							onclick={() => invalidateAll()}
 						>
 							Try again
 						</button>
 					{/if}
 					<a
-						class="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-raised"
+						class="rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-raised"
 						href={pickerPath(registry.id, request.name)}
 					>
 						Pick other versions

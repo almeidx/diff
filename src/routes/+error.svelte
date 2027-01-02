@@ -16,7 +16,7 @@
 			<p class="mt-3 text-muted">{page.error?.message || "Something went wrong"}</p>
 			<a
 				href={PICKER_PATH}
-				class="mt-6 inline-block rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+				class="mt-6 inline-block rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg hover:opacity-90"
 			>
 				Compare packages
 			</a>

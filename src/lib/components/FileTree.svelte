@@ -73,6 +73,9 @@
 
 <style>
 	.tree-host {
+		padding-top: 12px;
+		background: var(--surface);
+		--trees-font-family-override: var(--font-sans);
 		--trees-bg-override: var(--surface);
 		--trees-fg-override: var(--fg);
 		--trees-fg-muted-override: var(--muted);
@@ -82,7 +85,7 @@
 		--trees-input-bg-override: var(--bg);
 		--trees-git-added-color-override: var(--added);
 		--trees-git-deleted-color-override: var(--deleted);
-		--trees-git-modified-color-override: var(--accent);
+		--trees-git-modified-color-override: var(--modified);
 		--trees-density-override: 0.85;
 	}
 </style>
