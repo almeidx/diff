@@ -25,11 +25,11 @@
 	}: Props = $props();
 </script>
 
-<div class="flex {compact ? 'items-center gap-1.5' : 'items-end gap-2'} {className}">
+<div class="flex min-w-0 {compact ? 'items-center gap-1.5' : 'items-end gap-2'} {className}">
 	<VersionSelect
 		id="from-version"
 		label="From"
-		class={compact ? "w-36" : "flex-1"}
+		class={compact ? "max-w-64" : "flex-1"}
 		{versions}
 		value={from}
 		other={to}
@@ -65,7 +65,7 @@
 	<VersionSelect
 		id="to-version"
 		label="To"
-		class={compact ? "w-36" : "flex-1"}
+		class={compact ? "max-w-64" : "flex-1"}
 		{versions}
 		value={to}
 		other={from}

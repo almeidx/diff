@@ -38,7 +38,7 @@
 	<SiteHeader>
 		<a
 			href={pickerPath(registry.id, request.name)}
-			class="flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 hover:bg-raised"
+			class="flex min-w-0 shrink-[1000] items-center gap-2 rounded-md px-1.5 py-1 hover:bg-raised"
 			title="Choose another {registry.nameLabel.toLowerCase()}"
 		>
 			<svg
@@ -65,7 +65,7 @@
 
 		{#snippet actions()}
 			{#if session.files}
-				<p class="flex items-center gap-2 font-mono text-xs tabular-nums max-md:hidden" aria-live="polite">
+				<p class="flex items-center gap-2 font-mono text-xs tabular-nums max-lg:hidden" aria-live="polite">
 					<span class="text-muted">{session.files.length} {session.files.length === 1 ? "file" : "files"}</span>
 					<span class="text-added">+{session.additions.toLocaleString()}</span>
 					<span class="text-deleted">−{session.deletions.toLocaleString()}</span>
