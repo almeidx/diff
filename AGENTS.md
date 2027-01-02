@@ -36,11 +36,14 @@ miss while changing the code.
   `index.ts`, which also memoizes and sorts package metadata
 - `src/lib/archive/` — streaming tar/zip extraction, filtering and limits
 - `src/lib/url.ts` — every app URL (compare links incl. `?limits=off`, picker
-  presets), written and parsed in one place
+  presets), written and parsed in one place. Picker links from when it was at
+  `/` are forwarded by `static/picker-link.js`
 - `src/lib/compare/` — the compare Web Worker (`pipeline.ts`, `diff.ts`), its
   message protocol, the main-thread client and the reactive `CompareSession`
 - `src/lib/components/` — `DiffViewer` wraps `@pierre/diffs` `CodeView`,
-  `FileTree` wraps `@pierre/trees`; both are imperative and fed in tree order
+  `FileTree` wraps `@pierre/trees`; both are imperative and fed in tree order.
+  `Landing`, the almeidx.dev look of the landing page, is a copy shared with
+  the repl and serialize repos; keep it in sync
 - `src/routes/[registry]/[...path]/` — the diff page for every registry
 
 ## Validation

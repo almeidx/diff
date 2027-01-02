@@ -52,8 +52,8 @@ async function mockRegistry(page: Page, packageName = "demo-pkg", archives = rel
 	);
 }
 
-test("home page is prerendered with hardened headers and a CSP that allows the WASM highlighter", async ({ page }) => {
-	const response = await page.goto("/");
+test("the picker is prerendered with hardened headers and a CSP that allows the WASM highlighter", async ({ page }) => {
+	const response = await page.goto("/compare");
 	expect(response!.status()).toBe(200);
 	const headers = response!.headers();
 	expect(headers["x-frame-options"]).toBe("DENY");
@@ -70,7 +70,7 @@ test("home page is prerendered with hardened headers and a CSP that allows the W
 
 test("picking a package, versions and comparing opens the diff", async ({ page }) => {
 	await mockRegistry(page);
-	await page.goto("/");
+	await page.goto("/compare");
 
 	const packageInput = page.getByRole("combobox", { name: "Package" });
 	await packageInput.click();
@@ -89,8 +89,23 @@ test("picking a package, versions and comparing opens the diff", async ({ page }
 	await expect(page.getByRole("tree", { name: "Changed files" })).toBeVisible();
 });
 
-test("WordPress switches the name field to plugins", async ({ page }) => {
+test("the landing page opens the picker", async ({ page }) => {
 	await page.goto("/");
+	await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+	await page.getByRole("link", { name: "Compare versions" }).click();
+	await expect(page).toHaveURL(/\/compare$/);
+	await expect(page.getByRole("combobox", { name: "Package" })).toBeVisible();
+});
+
+test("picker links from before it moved still preselect their package", async ({ page }) => {
+	await mockRegistry(page);
+	await page.goto("/?registry=npm&name=demo-pkg");
+	await expect(page).toHaveURL(/\/compare\?registry=npm&name=demo-pkg$/);
+	await expect(page.getByRole("combobox", { name: "From" })).toHaveValue("1.0.0");
+});
+
+test("WordPress switches the name field to plugins", async ({ page }) => {
+	await page.goto("/compare");
 	await page.locator("label", { hasText: "WordPress" }).click();
 	await expect(page.getByRole("radio", { name: "WordPress" })).toBeChecked();
 	await expect(page.getByRole("combobox", { name: "Plugin" })).toHaveAttribute("placeholder", /akismet/);
@@ -185,7 +200,7 @@ test.describe("mobile", () => {
 
 	test("picker fits the viewport and the diff stays readable without the tree", async ({ page }) => {
 		await mockRegistry(page);
-		await page.goto("/");
+		await page.goto("/compare");
 		const form = await page.locator("form").boundingBox();
 		expect(form!.x).toBeGreaterThanOrEqual(0);
 		expect(form!.x + form!.width).toBeLessThanOrEqual(375);
